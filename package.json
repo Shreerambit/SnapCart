@@ -1,0 +1,13 @@
+{
+  "name": "snapcart-store",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SnapCart e-commerce storefront with automatic Gmail UPI payment verification",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
