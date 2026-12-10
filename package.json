@@ -1,0 +1,18 @@
+{
+  "name": "snapcart-store",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SnapCart e-commerce storefront with automatic Gmail UPI payment verification",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/*.test.js && node tests/postgres-fixture.mjs",
+    "build": "node build.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.3.14"
+  }
+}
