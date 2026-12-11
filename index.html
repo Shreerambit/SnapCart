@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SnapCart — Discover More. Shop Smarter.</title>
+  <meta name="description" content="Explore innovative products, electronics, gadgets, toys, home essentials and exciting discoveries on SnapCart." />
+  <meta name="theme-color" content="#0b0f19" />
+  <link rel="canonical" href="https://snap-cart-eight.vercel.app/" />
+  <meta property="og:title" content="SnapCart — Discover More. Shop Smarter." />
+  <meta property="og:description" content="Explore innovative products, everyday essentials and exciting discoveries — all in one place." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=20" />
+  <script id="dynamicJsonLd" type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Store",
+    "name": "SnapCart",
+    "url": "https://snap-cart-eight.vercel.app/"
+  }
+  </script>
+</head>
+<body>
+  <div id="loader" aria-hidden="true">
+    <div class="loader-logo">Snap<span>Cart</span></div>
+    <div class="loader-bar"><i></i></div>
+  </div>
+
+  <div class="announce" aria-label="Announcements">
+    <div class="announce-track" id="announceTrack"></div>
+  </div>
+
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <a href="#home" class="logo" data-nav="home">
+        <span class="mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M4 6h12a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2z"/><path d="M18 10c2 1 3.5 2.5 3.5 4.5S20 17 18 18"/></svg>
+        </span>
+        Snap<span>Cart</span>
+      </a>
+      <div class="nav-links">
+        <a href="#home" data-nav="home">Home</a>
+        <a href="#shop" data-nav="home" data-scroll="shop">Shop</a>
+        <a href="#categories" data-nav="home" data-scroll="categories">Categories</a>
+        <a href="#new-arrivals" data-nav="home" data-scroll="new-arrivals">New Arrivals</a>
+        <a href="#offers" data-nav="home" data-scroll="offers">Offers</a>
+        <a href="#track" data-nav="track">Track Order</a>
+        <a href="admin.html">Admin</a>
+      </div>
+      <div class="nav-actions">
+        <button type="button" class="nav-icon-btn" id="searchBtn" aria-label="Search products" title="Search (Ctrl+K)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        </button>
+        <button type="button" class="nav-icon-btn" id="wishBtn" aria-label="Wishlist" title="Wishlist">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+          <span class="cart-badge wish-badge" id="wishBadge">0</span>
+        </button>
+        <button type="button" class="nav-cart" id="cartBtn" aria-label="Shopping Cart">
+          <svg viewBox="0 0 24 24"><path d="M6 6h15l-1.5 9h-12z"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/><path d="M6 6L5 3H2"/></svg>
+          <span class="cart-badge" id="cartBadge">0</span>
+        </button>
+        <div class="account-wrap" id="accountWrap">
+          <button type="button" class="nav-icon-btn" id="accountBtn" aria-label="My Account" title="My Account">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+          </button>
+          <div class="account-menu" id="accountMenu" hidden></div>
+        </div>
+        <a href="#shop" class="btn btn-primary nav-cta" data-nav="home" data-scroll="shop">Explore</a>
+        <button type="button" class="nav-toggle" id="navToggle" aria-label="Menu"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#home" data-nav="home">Home</a>
+    <a href="#shop" data-nav="home" data-scroll="shop">Shop</a>
+    <a href="#categories" data-nav="home" data-scroll="categories">Categories</a>
+    <a href="#new-arrivals" data-nav="home" data-scroll="new-arrivals">New Arrivals</a>
+    <a href="#offers" data-nav="home" data-scroll="offers">Offers</a>
+    <a href="#orders" data-nav="orders">My Orders</a>
+    <a href="#account" data-nav="account">My Account</a>
+    <a href="#track" data-nav="track">Track Order</a>
+    <a href="#about" data-nav="about">About</a>
+    <a href="#contact" data-nav="contact">Contact</a>
+    <a href="admin.html">Admin</a>
+  </div>
+
+  <!-- HOME (Continuous 7-Scene 3D Delivery Journey) -->
+  <main id="page-home" class="page active journey-home">
+    <canvas id="deliveryCanvas" aria-hidden="true"></canvas>
+
+    <!-- SCENE 1: WELCOME TO SNAPCART -->
+    <section class="hero hero-20 journey-scene" id="heroSection" data-scene="1">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="hero-badge hero-stagger"><span class="pulse-dot"></span> Scene 01 · SnapCart Express</div>
+          <h1 id="heroTitle" class="hero-stagger">Discover More.<br><span>Shop Smarter.</span></h1>
+          <p class="hero-sub hero-stagger" id="heroSub">From exciting discoveries to everyday essentials, SnapCart brings everything closer to you.</p>
+          <div class="hero-ctas hero-stagger">
+            <a href="#shop" class="btn btn-primary btn-lg btn-magnetic" data-nav="home" data-scroll="shop">Explore Products</a>
+            <a href="#categories" class="btn btn-ghost-light btn-lg" data-nav="home" data-scroll="categories">Discover Collections</a>
+          </div>
+          <div class="hero-trust hero-stagger">
+            <span>⚡ UPI &amp; COD</span>
+            <span>🚚 Free Pan-India Shipping</span>
+            <span>↩️ 7-Day Returns</span>
+          </div>
+        </div>
+        <div class="hero-visual hero-stagger" aria-hidden="true">
+          <div class="hero-scroll-cue">Scroll to start the delivery journey ↓</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="promo-strip journey-strip">
+      <div class="container promo-inner">
+        <span>🚚 Free Pan-India Shipping</span>
+        <span>⚡ Automatic UPI Verification</span>
+        <span>💵 Cash on Delivery</span>
+        <span>🛡️ Quality Checked</span>
+        <span>↩️ 7-Day Easy Returns</span>
+      </div>
+    </div>
+
+    <!-- SCENE 2: DISCOVER CATEGORIES -->
+    <section class="section journey-scene sc-section-anim" id="categories" data-scene="2">
+      <div class="container">
+        <div class="section-head-row">
+          <div>
+            <span class="section-label">Scene 02 · Distribution Hub</span>
+            <h2 class="section-title" style="margin:0;color:#fff">Discover categories</h2>
+          </div>
+          <a href="#shop" class="btn btn-ghost-light btn-sm" data-nav="home" data-scroll="shop">Browse All →</a>
+        </div>
+        <div class="bento-grid" id="categoryBento"></div>
+      </div>
+    </section>
+
+    <!-- SCENE 3: FEATURED PRODUCT & PACKAGE LOADING -->
+    <section class="section journey-scene sc-section-anim" id="featuredShowcase" data-scene="3" hidden>
+      <div class="container">
+        <div class="showcase-card-compact">
+          <div class="showcase-media-compact">
+            <img src="" alt="" id="featuredImg" loading="lazy" />
+          </div>
+          <div class="showcase-info">
+            <span class="section-label" style="color:var(--orange)">Scene 03 · Loading Bay Spotlight</span>
+            <h2 id="featuredTitle">Featured Product</h2>
+            <p class="showcase-desc" id="featuredDesc"></p>
+            <div class="price-row" style="margin:14px 0">
+              <span class="price-now" id="featuredPrice" style="color:#fff">₹0</span>
+              <span class="price-was" id="featuredWas" hidden></span>
+              <span class="price-off" id="featuredOff" hidden></span>
+            </div>
+            <div class="stock" id="featuredStock">In Stock</div>
+            <div class="buy-row" style="margin-top:16px">
+              <button type="button" class="btn btn-primary btn-magnetic" id="featuredBuyBtn">Buy Now</button>
+              <button type="button" class="btn btn-ghost-light" id="featuredCartBtn">Add to Cart</button>
+              <a href="#shop" class="btn btn-ghost-light" id="featuredDetailsBtn">Full Details</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 4: SHOP COLLECTION, TRENDING & NEW ARRIVALS -->
+    <section class="section journey-scene sc-section-anim" id="shop" data-scene="4">
+      <div class="container">
+        <div class="section-head-row">
+          <div>
+            <span class="section-label">Scene 04 · On the Move</span>
+            <h2 class="section-title" style="margin:0;color:#fff">Explore our collection</h2>
+          </div>
+          <div class="shop-controls">
+            <select id="shopSort" aria-label="Sort products">
+              <option value="priority">Sort: Featured</option>
+              <option value="newest">Newest Arrivals</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+            </select>
+          </div>
+        </div>
+        <div class="cat-pills" id="catFilters" role="tablist" aria-label="Filter by category"></div>
+        <div class="p-grid" id="grid-all"></div>
+      </div>
+    </section>
+
+    <section class="section-sm journey-scene sc-section-anim" id="trending" data-scene="4b" hidden>
+      <div class="container">
+        <div class="section-head">
+          <span class="section-label">Trending Now</span>
+          <h2 class="section-title" style="color:#fff">Popular discoveries</h2>
+        </div>
+        <div class="p-grid" id="grid-trending"></div>
+      </div>
+    </section>
+
+    <section class="section-sm journey-scene sc-section-anim" id="new-arrivals" data-scene="4c" hidden>
+      <div class="container">
+        <div class="section-head">
+          <span class="section-label" style="color:var(--orange)">Just Landed</span>
+          <h2 class="section-title" style="color:#fff">New arrivals</h2>
+        </div>
+        <div class="p-grid" id="grid-latest"></div>
+      </div>
+    </section>
+
+    <!-- SCENE 5: SPECIAL OFFERS (Genuine DB offers only, no fake timers) -->
+    <section class="section-sm journey-scene sc-section-anim" id="offers" data-scene="5" hidden>
+      <div class="container">
+        <div class="section-head">
+          <span class="section-label" style="color:var(--orange)">Scene 05 · Special Offers</span>
+          <h2 class="section-title" style="color:#fff">Genuine savings on catalog items</h2>
+        </div>
+        <div class="p-grid" id="grid-flash"></div>
+      </div>
+    </section>
+
+    <section class="section-sm journey-scene sc-section-anim" id="bestsellers" data-scene="5b" hidden>
+      <div class="container">
+        <div class="section-head">
+          <span class="section-label">Best Selling</span>
+          <h2 class="section-title" style="color:#fff">Customer favorites</h2>
+        </div>
+        <div class="p-grid" id="grid-bestsellers"></div>
+      </div>
+    </section>
+
+    <!-- SCENE 6: DELIVERY JOURNEY & BENEFITS -->
+    <section class="section journey-scene sc-section-anim" id="trust" data-scene="6">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-label">Scene 06 · En Route to You</span>
+          <h2 class="section-title" style="color:#fff">Why shop with SnapCart</h2>
+        </div>
+        <div class="trust-grid">
+          <div class="trust-card"><h3>⚡ Instant UPI</h3><p>Direct UPI QR checkout with zero hidden fees.</p></div>
+          <div class="trust-card"><h3>💵 Cash on Delivery</h3><p>Pay only when your order arrives at your doorstep.</p></div>
+          <div class="trust-card"><h3>🚚 Free Shipping</h3><p>Pan-India delivery with live order tracking.</p></div>
+          <div class="trust-card"><h3>✅ Quality Checked</h3><p>Every item inspected before dispatch.</p></div>
+          <div class="trust-card"><h3>↩️ 7-Day Returns</h3><p>Simple, transparent return policy on eligible items.</p></div>
+          <div class="trust-card"><h3>🔒 Private &amp; Secure</h3><p>Your personal and order details stay protected.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 7: DELIVERED TO YOUR DOORSTEP -->
+    <section class="section journey-scene sc-section-anim" id="doorstep" data-scene="7">
+      <div class="container">
+        <div class="cta cta-20">
+          <span class="hero-badge" style="margin-bottom:14px">Scene 07 · Arrived at Your Doorstep</span>
+          <h2>From Our Store to Your Door.</h2>
+          <p>Explore electronics, gadgets, toys, and everyday essentials — delivered across India.</p>
+          <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px">
+            <a href="#shop" class="btn btn-primary btn-lg btn-magnetic" data-nav="home" data-scroll="shop">Start Shopping</a>
+            <a href="#track" class="btn btn-ghost-light btn-lg" data-nav="track">Track Your Order</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PRODUCT DETAIL -->
+  <div id="page-product" class="page pdp-page">
+    <div class="container pdp-wrap">
+      <nav class="crumb" id="productCrumb"><a href="#home" data-nav="home">Home</a> <span class="crumb-sep">/</span> <span class="crumb-current">Product</span></nav>
+
+      <div class="product-layout pdp-layout">
+        <div class="pdp-gallery">
+          <div class="gallery-main" id="galleryMainPdp" role="button" tabindex="0" aria-label="Zoom image">
+            <img src="assets/images/product-front.png" alt="Product image" id="mainImagePdp" />
+          </div>
+          <div id="pdpModelWrap" class="pdp-model-wrap" hidden></div>
+          <div class="gallery-thumbs" id="galleryThumbsPdp"></div>
+        </div>
+
+        <div class="product-info pdp-info">
+          <div class="pdp-cat-row">
+            <span class="p-cat-pill" id="pdpCategory">Category</span>
+            <div class="stock" data-bind="stockStatus">In Stock</div>
+          </div>
+          <div class="offer-badges" id="offerBadgesPdp"></div>
+          <h1 class="pdp-title" data-bind="productName">Product</h1>
+          <div class="rating" id="pdpRatingRow" hidden><span class="stars">★★★★★</span> <span class="rating-text" id="pdpRatingText"></span></div>
+          <div class="price-row">
+            <span class="price-now" data-bind="priceNow">₹0</span>
+            <span class="price-was" data-bind="priceWas"></span>
+            <span class="price-off" data-bind="priceOff"></span>
+          </div>
+          <p class="price-note">Inclusive of taxes · Free shipping across India</p>
+          <div class="meta">
+            <span class="chip">Free Shipping</span>
+            <span class="chip">UPI &amp; COD</span>
+            <span class="chip" id="pdpDeliveryEst">3–6 Days</span>
+            <span class="chip">7-Day Returns</span>
+          </div>
+          <p id="pdpDesc" class="pdp-desc"></p>
+          <div id="pdpVariantsWrap" class="pdp-variants" hidden></div>
+          <div class="qty-row">
+            <span class="qty-label">Quantity</span>
+            <div class="qty-ctrl">
+              <button type="button" class="qty-btn" id="qtyMinusPdp" aria-label="Decrease">−</button>
+              <span class="qty-val" id="qtyValPdp">1</span>
+              <button type="button" class="qty-btn" id="qtyPlusPdp" aria-label="Increase">+</button>
+            </div>
+          </div>
+          <div class="buy-row">
+            <button type="button" class="btn btn-primary btn-lg btn-block" id="buyNowBtnPdp">Buy Now</button>
+            <button type="button" class="btn btn-secondary btn-lg btn-block" id="addCartBtnPdp">Add to Cart</button>
+            <button type="button" class="btn btn-secondary btn-lg" id="wishBtnPdp" aria-label="Save to Wishlist">♡</button>
+          </div>
+          <ul class="feat-list" id="pdpFeatures"></ul>
+          <div class="pdp-specs-card" id="pdpSpecsWrap" hidden>
+            <h3>Specifications</h3>
+            <dl class="pdp-specs-grid" id="pdpSpecsGrid"></dl>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="section section-g pdp-reviews" id="pdpReviewsSection" hidden>
+      <div class="container">
+        <div class="section-head">
+          <span class="section-label">Customer Reviews</span>
+          <h2 class="section-title">Verified feedback</h2>
+        </div>
+        <div class="masonry" id="reviewsMasonryPdp"></div>
+      </div>
+    </section>
+
+    <section class="section" id="pdpRelatedSection" hidden>
+      <div class="container">
+        <div class="section-head">
+          <span class="section-label">You May Also Like</span>
+          <h2 class="section-title">Related products</h2>
+        </div>
+        <div class="p-grid" id="grid-related"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ABOUT -->
+  <div id="page-about" class="page">
+    <div class="page-hero"><div class="container"><h1>About SnapCart</h1><p>Discover innovative products, everyday essentials and modern tech — curated for India.</p></div></div>
+    <div class="about-grid">
+      <div>
+        <h2 class="section-title" style="margin-bottom:14px">Our mission</h2>
+        <p>SnapCart is a modern multi-category shopping destination built to bring curated electronics, gadgets, toys, home essentials, and lifestyle discoveries together in one fast, trustworthy storefront.</p>
+        <p>Every product is selected for real-world quality, transparent pricing, and smooth delivery across India — backed by bank-confirmed UPI payments and Cash on Delivery.</p>
+      </div>
+      <div class="story-img" id="aboutVisualWrap">
+        <img src="assets/images/product-front.png" alt="SnapCart Collection" id="aboutImg" loading="lazy" />
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTACT / SUPPORT -->
+  <div id="page-contact" class="page">
+    <div class="page-hero"><div class="container"><h1>Contact &amp; Support</h1><p>We’re here to help — usually within a few hours.</p></div></div>
+    <div class="contact-grid">
+      <div>
+        <div class="contact-card"><h3>Email</h3><a href="mailto:hello@snapcart.in" id="supportEmail">hello@snapcart.in</a></div>
+        <div class="contact-card"><h3>Phone</h3><p id="supportPhone">+91 98765 43210</p><p>Mon–Sat, 10 AM – 6 PM IST</p></div>
+        <div class="contact-card"><h3>Order Tracking</h3><p>Check live status anytime on Track Order.</p></div>
+        <div class="contact-card"><h3>24×7 Support</h3><p>Fast response on orders &amp; delivery.</p></div>
+      </div>
+      <form id="contactForm" class="checkout-form">
+        <div class="form-section">
+          <h3>Send a message</h3>
+          <div class="form-grid">
+            <div class="form-group full"><label>Name <span class="req">*</span></label><input name="name" required maxlength="100" /></div>
+            <div class="form-group"><label>Email <span class="req">*</span></label><input type="email" name="email" required /></div>
+            <div class="form-group"><label>Phone</label><input name="phone" maxlength="15" /></div>
+            <div class="form-group full"><label>Message <span class="req">*</span></label><textarea name="message" rows="5" required></textarea></div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg" style="margin-top:14px">Send</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TRACK -->
+  <div id="page-track" class="page">
+    <div class="container">
+      <div class="track-page track-20">
+        <div class="page-top-actions">
+          <a href="#home" class="btn btn-ghost-light btn-sm" data-nav="home">← Back to Home</a>
+          <a href="#shop" class="btn btn-secondary btn-sm" data-nav="home" data-scroll="shop">Continue Shopping</a>
+        </div>
+        <span class="section-label">Live Order Status</span>
+        <h1>Track Your Order</h1>
+        <p class="sub">Enter your Order ID (and registered mobile last 4 digits for privacy) to view real-time status.</p>
+        <form class="track-form track-form-20" id="trackForm">
+          <input type="text" id="trackInput" placeholder="Order ID (e.g. SC-XXXX-XXXX)" required maxlength="40" />
+          <input type="text" id="trackPhone" placeholder="Phone last 4 digits (optional)" maxlength="4" inputmode="numeric" style="max-width:190px" />
+          <button type="submit" class="btn btn-primary">Track Order</button>
+        </form>
+        <div class="track-result" id="trackResult"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHECKOUT (5-Stage Flow, Saved Addresses, PIN Lookup, Correct Price Math) -->
+  <div id="page-checkout" class="page">
+    <div class="container">
+      <div class="page-top-actions" style="padding-top:24px">
+        <button type="button" class="btn btn-ghost-light btn-sm" id="ckBackCartBtn">← Back to Cart</button>
+        <a href="#shop" class="btn btn-secondary btn-sm" data-nav="home" data-scroll="shop">Continue Shopping</a>
+      </div>
+      <div class="ck-steps" id="ckSteps">
+        <div class="ck-step on" data-ck="1">1. Contact</div>
+        <div class="ck-step" data-ck="2">2. Address</div>
+        <div class="ck-step" data-ck="3">3. Payment</div>
+        <div class="ck-step" data-ck="4">4. Review</div>
+        <div class="ck-step" data-ck="5">5. Confirmation</div>
+      </div>
+      <div class="checkout-wrap">
+        <form class="checkout-form" id="checkoutForm" novalidate>
+          <h2>Checkout</h2>
+          <p class="sub">Complete your contact, delivery address, and payment method below.</p>
+          <div id="ckSavedAddrWrap" style="display:none;margin-bottom:18px">
+            <h3 style="font-size:14px;margin-bottom:8px">Saved Delivery Addresses</h3>
+            <div class="saved-addr-list" id="ckSavedAddrList"></div>
+          </div>
+          <div class="form-section">
+            <h3>1. Contact Information</h3>
+            <div class="form-grid">
+              <div class="form-group full"><label>Full Name <span class="req">*</span></label><input name="customer_name" required maxlength="100" autocomplete="name" /></div>
+              <div class="form-group"><label>Mobile <span class="req">*</span></label><input name="phone" required maxlength="10" inputmode="numeric" pattern="[6-9][0-9]{9}" placeholder="10-digit Indian mobile" /></div>
+              <div class="form-group"><label>Alternate Mobile</label><input name="alternate_phone" maxlength="10" inputmode="numeric" /></div>
+              <div class="form-group full"><label>Email</label><input type="email" name="email" autocomplete="email" placeholder="For order receipt &amp; updates" /></div>
+            </div>
+          </div>
+          <div class="form-section">
+            <h3>2. Delivery Address</h3>
+            <div class="form-grid">
+              <div class="form-group"><label>PIN Code <span class="req">*</span></label><input name="pincode" id="ckPincode" required maxlength="6" pattern="[1-9][0-9]{5}" inputmode="numeric" placeholder="6-digit PIN (auto-fills City/State)" /></div>
+              <div class="form-group"><label>City <span class="req">*</span></label><input name="city" id="ckCity" required /></div>
+              <div class="form-group full"><label>House / Flat <span class="req">*</span></label><input name="house" required /></div>
+              <div class="form-group full"><label>Street / Area <span class="req">*</span></label><input name="street" required /></div>
+              <div class="form-group full"><label>Landmark</label><input name="landmark" /></div>
+              <div class="form-group">
+                <label>State <span class="req">*</span></label>
+                <select name="state" id="ckState" required>
+                  <option value="">Select</option>
+                  <option selected>Karnataka</option><option>Maharashtra</option><option>Tamil Nadu</option>
+                  <option>Telangana</option><option>Delhi</option><option>Gujarat</option>
+                  <option>Rajasthan</option><option>Uttar Pradesh</option><option>West Bengal</option>
+                  <option>Kerala</option><option>Punjab</option><option>Haryana</option><option>Andhra Pradesh</option><option>Madhya Pradesh</option><option>Other</option>
+                </select>
+              </div>
+              <div class="form-group full"><label>Order Notes</label><textarea name="order_notes" rows="2"></textarea></div>
+            </div>
+            <label id="ckSaveAddrLabel" style="display:none;margin-top:10px;font-size:13px;color:var(--text-sec);gap:8px;align-items:center">
+              <input type="checkbox" id="ckSaveAddrCheck" checked /> Save this delivery address to my account
+            </label>
+          </div>
+          <div class="form-section">
+            <h3>3. Payment Method</h3>
+            <div class="pay-options" id="payOptions">
+              <label class="pay-card selected" data-method="UPI">
+                <input type="radio" name="payment_method" value="UPI" checked hidden />
+                <div class="dot"></div>
+                <div>
+                  <h4>Online Payment (UPI / QR / Apps)</h4>
+                  <p>Pay instantly via GPay, PhonePe, Paytm, or any UPI QR.</p>
+                </div>
+              </label>
+              <label class="pay-card" data-method="COD">
+                <input type="radio" name="payment_method" value="COD" hidden />
+                <div class="dot"></div>
+                <div>
+                  <h4>Cash on Delivery (COD)</h4>
+                  <p>Pay with cash when your order arrives.</p>
+                </div>
+              </label>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg btn-block" id="placeOrderBtn">Pay &amp; Place Order</button>
+        </form>
+        <aside class="summary">
+          <h3>4. Order Summary</h3>
+          <div class="sum-product">
+            <img src="assets/images/product-front.png" alt="" id="sumImg" width="68" height="68" />
+            <div>
+              <h4 id="sumName">Order Item</h4>
+              <p>Qty: <span id="sumQty">1</span></p>
+              <p style="font-weight:700;margin-top:4px" id="sumUnit">₹0</p>
+            </div>
+          </div>
+          <div class="sum-row"><span>Original MRP</span><span id="sumMrp">₹0</span></div>
+          <div class="sum-row"><span>Product Discount</span><span id="sumDisc" class="free">₹0</span></div>
+          <div class="sum-row"><span>Selling Subtotal</span><span id="sumSub">₹0</span></div>
+          <div class="sum-row"><span>Shipping</span><span class="free">FREE</span></div>
+          <div class="sum-row total"><span>Final Payable</span><span id="sumTotal">₹0</span></div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUCCESS -->
+  <div id="page-success" class="page">
+    <div class="container">
+      <div class="success">
+        <div class="success-ico">✓</div>
+        <h1 id="successTitle">Order placed!</h1>
+        <p>Thank you for shopping with SnapCart.</p>
+        <div class="order-id" id="successOrderId">SC-XXXX</div>
+        <p id="successPayMsg">Pay with cash when it arrives. Save your Order ID to track delivery.</p>
+        <div id="successMetaBox" style="font-size:13px;color:var(--text-sec);margin:12px 0"></div>
+        <div class="success-actions">
+          <a href="#orders" class="btn btn-primary" data-nav="orders">View My Orders</a>
+          <a href="#track" class="btn btn-secondary" data-nav="track">Track Order</a>
+          <button type="button" class="btn btn-secondary" id="successReceiptBtn">Download Receipt</button>
+          <a href="#shop" class="btn btn-ghost-light" data-nav="home" data-scroll="shop">Continue Shopping</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOMER ACCOUNT & SAVED ADDRESSES -->
+  <div id="page-account" class="page">
+    <div class="container" style="padding:36px 16px 72px;max-width:920px">
+      <div class="page-top-actions">
+        <a href="#home" class="btn btn-ghost-light btn-sm" data-nav="home">← Back to Home</a>
+        <a href="#orders" class="btn btn-primary btn-sm" data-nav="orders">My Orders</a>
+      </div>
+      <div id="accountLoggedOut" style="display:none">
+        <div class="order-card-20" style="text-align:center;padding:36px">
+          <h2>Sign in to your SnapCart Account</h2>
+          <p style="color:var(--text-sec);margin:8px auto 18px;max-width:440px">Access your permanent order history across devices, manage saved delivery addresses, and sync your cart.</p>
+          <button type="button" class="btn btn-primary" id="openAuthFromAccount">Sign In / Create Account</button>
+        </div>
+      </div>
+      <div id="accountLoggedIn" style="display:none">
+        <div class="order-card-20" style="margin-bottom:20px">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+            <h2>My Profile</h2>
+            <button type="button" class="btn btn-secondary btn-sm" id="accLogoutBtn">Logout</button>
+          </div>
+          <form id="profileForm" class="form-grid">
+            <div class="form-group"><label>Full Name</label><input id="profName" required /></div>
+            <div class="form-group"><label>Phone</label><input id="profPhone" maxlength="10" /></div>
+            <div class="form-group full"><label>Email</label><input id="profEmail" readonly /></div>
+            <div class="form-group full"><button type="submit" class="btn btn-primary btn-sm">Save Profile</button></div>
+          </form>
+        </div>
+        <div class="order-card-20">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+            <h2>Saved Delivery Addresses</h2>
+            <button type="button" class="btn btn-primary btn-sm" id="addAddrBtn">+ Add Address</button>
+          </div>
+          <div id="addrList" class="saved-addr-list"></div>
+          <form id="addrForm" style="display:none;margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,.1)">
+            <input type="hidden" id="addrId" />
+            <div class="form-grid">
+              <div class="form-group"><label>Label (Home / Work)</label><input id="addrLabel" value="Home" /></div>
+              <div class="form-group"><label>Full Name *</label><input id="addrName" required /></div>
+              <div class="form-group"><label>Phone *</label><input id="addrPhone" required maxlength="10" /></div>
+              <div class="form-group"><label>PIN Code *</label><input id="addrPin" required maxlength="6" /></div>
+              <div class="form-group full"><label>House / Flat *</label><input id="addrHouse" required /></div>
+              <div class="form-group full"><label>Street / Area *</label><input id="addrStreet" required /></div>
+              <div class="form-group"><label>City *</label><input id="addrCity" required /></div>
+              <div class="form-group"><label>State *</label><input id="addrState" required /></div>
+            </div>
+            <label style="display:flex;gap:8px;align-items:center;margin:10px 0;font-size:13px"><input type="checkbox" id="addrDef" /> Set as default address</label>
+            <div style="display:flex;gap:8px">
+              <button type="submit" class="btn btn-primary btn-sm">Save Address</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="cancelAddrBtn">Cancel</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PERMANENT MY ORDERS PAGE -->
+  <div id="page-orders" class="page">
+    <div class="container" style="padding:36px 16px 72px;max-width:980px">
+      <div class="page-top-actions">
+        <a href="#home" class="btn btn-ghost-light btn-sm" data-nav="home">← Back to Home</a>
+        <a href="#account" class="btn btn-secondary btn-sm" data-nav="account">My Account</a>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+        <div>
+          <span class="section-label">Order History</span>
+          <h1>My Orders</h1>
+        </div>
+        <input type="search" id="myOrdersSearch" placeholder="Search Order ID or product…" style="padding:10px 14px;border-radius:10px;background:var(--bg-elev);border:1px solid rgba(255,255,255,.14);color:var(--text-main);min-width:240px" />
+      </div>
+      <div class="cat-pills" id="myOrdersFilters" style="margin-top:14px">
+        <button type="button" class="cat-pill on" data-of="all">All Orders</button>
+        <button type="button" class="cat-pill" data-of="active">Active</button>
+        <button type="button" class="cat-pill" data-of="delivered">Delivered</button>
+        <button type="button" class="cat-pill" data-of="cancelled">Cancelled</button>
+        <button type="button" class="cat-pill" data-of="returned">Returned</button>
+      </div>
+      <div id="myOrdersList" class="orders-list-20"></div>
+    </div>
+  </div>
+
+  <!-- INDIVIDUAL ORDER DETAILS PAGE -->
+  <div id="page-order-detail" class="page">
+    <div class="container" style="padding:36px 16px 72px;max-width:920px">
+      <div class="page-top-actions">
+        <a href="#orders" class="btn btn-ghost-light btn-sm" data-nav="orders">← Back to My Orders</a>
+        <a href="#home" class="btn btn-secondary btn-sm" data-nav="home">Home</a>
+      </div>
+      <div id="orderDetailWrap"></div>
+    </div>
+  </div>
+
+  <!-- POLICIES -->
+  <div id="page-privacy" class="page">
+    <div class="policy">
+      <h1>Privacy Policy</h1>
+      <h2>Information We Collect</h2>
+      <p>When you order, we collect name, phone, address, and optional email. We do not store card data or bank credentials.</p>
+      <h2>How We Use It</h2>
+      <p>To process orders, verify UPI payments, arrange delivery, and support you. We never sell your data.</p>
+      <h2>Contact</h2>
+      <p>Questions? Email <a href="mailto:hello@snapcart.in">hello@snapcart.in</a>.</p>
+    </div>
+  </div>
+  <div id="page-shipping" class="page">
+    <div class="policy">
+      <h1>Shipping Policy</h1>
+      <h2>Free Delivery</h2>
+      <p>Free standard shipping on all orders within India.</p>
+      <h2>Dispatch &amp; Delivery</h2>
+      <p>Orders dispatch within 24 hours. Delivery takes 3–6 business days.</p>
+      <h2>Tracking</h2>
+      <p>Use your Order ID on the Track Order page anytime.</p>
+    </div>
+  </div>
+  <div id="page-refund" class="page">
+    <div class="policy">
+      <h1>Refund &amp; Return Policy</h1>
+      <h2>7-Day Easy Returns</h2>
+      <p>Unopened or defective items can be returned within 7 days of delivery.</p>
+      <h2>Damaged Items</h2>
+      <p>Contact us within 48 hours with photos for a free replacement or refund.</p>
+    </div>
+  </div>
+  <div id="page-terms" class="page">
+    <div class="policy">
+      <h1>Terms &amp; Conditions</h1>
+      <h2>Orders</h2>
+      <p>All orders are subject to availability and accurate delivery information.</p>
+      <h2>Pricing</h2>
+      <p>Prices are in INR and inclusive of applicable taxes.</p>
+    </div>
+  </div>
+
+  <!-- 404 PAGE -->
+  <div id="page-404" class="page">
+    <div class="container" style="padding:88px 16px;text-align:center">
+      <span class="section-label">404 · Not Found</span>
+      <h1 style="font-size:clamp(30px,4vw,46px);margin:10px 0">Page not found</h1>
+      <p style="color:var(--text-sec);max-width:440px;margin:0 auto 24px">The page or product you are looking for does not exist or may have moved.</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <a href="#home" class="btn btn-primary" data-nav="home">Back to Home</a>
+        <a href="#shop" class="btn btn-ghost-light" data-nav="home" data-scroll="shop">Explore Products</a>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="#home" class="logo" data-nav="home">
+            <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M4 6h12a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2z"/><path d="M18 10c2 1 3.5 2.5 3.5 4.5S20 17 18 18"/></svg></span>
+            SnapCart
+          </a>
+          <p>Curated electronics, gadgets, toys &amp; everyday essentials. Designed for modern India.</p>
+        </div>
+        <div>
+          <h4>Shop</h4>
+          <a href="#shop" data-nav="home" data-scroll="shop">All Products</a>
+          <a href="#categories" data-nav="home" data-scroll="categories">Categories</a>
+          <a href="#new-arrivals" data-nav="home" data-scroll="new-arrivals">New Arrivals</a>
+          <a href="#offers" data-nav="home" data-scroll="offers">Special Offers</a>
+          <a href="#track" data-nav="track">Track Order</a>
+        </div>
+        <div>
+          <h4>Company</h4>
+          <a href="#about" data-nav="about">About</a>
+          <a href="#contact" data-nav="contact">Contact</a>
+          <a href="admin.html">Admin</a>
+        </div>
+        <div>
+          <h4>Policies</h4>
+          <a href="#privacy" data-nav="privacy">Privacy</a>
+          <a href="#shipping" data-nav="shipping">Shipping</a>
+          <a href="#refund" data-nav="refund">Refund</a>
+          <a href="#terms" data-nav="terms">Terms</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 SnapCart. All rights reserved.</span>
+        <span>Free Shipping · UPI &amp; COD</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SEARCH MODAL -->
+  <div class="sc-modal-backdrop" id="searchModal" hidden>
+    <div class="sc-modal search-modal" role="dialog" aria-modal="true" aria-label="Search products">
+      <div class="search-head">
+        <input type="search" id="searchInput" placeholder="Search products, categories, specs…" autocomplete="off" />
+        <button type="button" class="upi-close" id="searchClose" style="position:static" aria-label="Close">×</button>
+      </div>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </div>
+
+  <!-- QUICK VIEW MODAL -->
+  <div class="sc-modal-backdrop" id="quickViewModal" hidden>
+    <div class="sc-modal qv-modal" role="dialog" aria-modal="true" aria-labelledby="qvTitle">
+      <button type="button" class="upi-close" id="qvClose" aria-label="Close">×</button>
+      <div class="qv-grid">
+        <div class="qv-img"><img src="" alt="" id="qvImg" /></div>
+        <div class="qv-info">
+          <span class="p-cat-pill" id="qvCat">Category</span>
+          <h3 id="qvTitle">Product</h3>
+          <div class="price-row" style="margin:10px 0">
+            <span class="price-now" id="qvPrice">₹0</span>
+            <span class="price-was" id="qvWas" hidden></span>
+            <span class="price-off" id="qvOff" hidden></span>
+          </div>
+          <p id="qvDesc" class="qv-desc"></p>
+          <div class="buy-row" style="margin-top:16px">
+            <button type="button" class="btn btn-primary" id="qvAddCart">Add to Cart</button>
+            <a href="#shop" class="btn btn-secondary" id="qvViewFull">View Full Details</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WISHLIST DRAWER -->
+  <div class="cart-overlay" id="wishOverlay"></div>
+  <aside class="cart-drawer" id="wishDrawer" aria-label="Wishlist">
+    <div class="cart-head">
+      <h3>Saved Wishlist</h3>
+      <button type="button" class="cart-close" id="wishClose" aria-label="Close">×</button>
+    </div>
+    <div class="cart-body" id="wishBody"></div>
+  </aside>
+
+  <!-- CART DRAWER -->
+  <div class="cart-overlay" id="cartOverlay"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Cart">
+    <div class="cart-head">
+      <h3>Your Cart</h3>
+      <button type="button" class="cart-close" id="cartClose" aria-label="Close">×</button>
+    </div>
+    <div class="cart-body" id="cartBody"></div>
+    <div class="cart-foot" id="cartFoot" style="display:none">
+      <div class="cart-breakdown" id="cartBreakdown"></div>
+      <div class="cart-total"><span>Total Payable</span><span id="cartTotal">₹0</span></div>
+      <div style="display:grid;gap:8px">
+        <button type="button" class="btn btn-primary btn-block" id="cartCheckout">Checkout</button>
+        <button type="button" class="btn btn-secondary btn-block" id="cartContinueBtn">Continue Shopping</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CUSTOMER AUTH MODAL -->
+  <div class="sc-modal-backdrop" id="authModal" hidden>
+    <div class="sc-modal" style="max-width:420px;background:var(--bg-elev);color:var(--text-main);border:1px solid rgba(255,255,255,.14)" role="dialog" aria-modal="true" aria-label="Customer Sign In">
+      <button type="button" class="upi-close" id="authClose" style="background:var(--bg-sec);color:#fff" aria-label="Close">×</button>
+      <div style="display:flex;gap:8px;margin-bottom:16px">
+        <button type="button" class="cat-pill on" id="authTabIn">Sign In</button>
+        <button type="button" class="cat-pill" id="authTabUp">Create Account</button>
+      </div>
+      <form id="authInForm">
+        <div class="form-group" style="margin-bottom:10px"><label>Email</label><input type="email" id="authInEmail" required style="width:100%;padding:10px;border-radius:10px;background:var(--bg-sec);border:1px solid rgba(255,255,255,.14);color:#fff" /></div>
+        <div class="form-group" style="margin-bottom:12px"><label>Password</label><input type="password" id="authInPass" required style="width:100%;padding:10px;border-radius:10px;background:var(--bg-sec);border:1px solid rgba(255,255,255,.14);color:#fff" /></div>
+        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+        <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:12px">
+          <button type="button" id="authForgotBtn" style="color:var(--blue)">Forgot password?</button>
+          <button type="button" id="authGoogleBtn" style="color:#fff">Continue with Google</button>
+        </div>
+      </form>
+      <form id="authUpForm" style="display:none">
+        <div class="form-group" style="margin-bottom:10px"><label>Full Name</label><input id="authUpName" required style="width:100%;padding:10px;border-radius:10px;background:var(--bg-sec);border:1px solid rgba(255,255,255,.14);color:#fff" /></div>
+        <div class="form-group" style="margin-bottom:10px"><label>Mobile</label><input id="authUpPhone" maxlength="10" required style="width:100%;padding:10px;border-radius:10px;background:var(--bg-sec);border:1px solid rgba(255,255,255,.14);color:#fff" /></div>
+        <div class="form-group" style="margin-bottom:10px"><label>Email</label><input type="email" id="authUpEmail" required style="width:100%;padding:10px;border-radius:10px;background:var(--bg-sec);border:1px solid rgba(255,255,255,.14);color:#fff" /></div>
+        <div class="form-group" style="margin-bottom:12px"><label>Password (min 6 chars)</label><input type="password" id="authUpPass" minlength="6" required style="width:100%;padding:10px;border-radius:10px;background:var(--bg-sec);border:1px solid rgba(255,255,255,.14);color:#fff" /></div>
+        <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX -->
+  <div class="lightbox" id="lightbox">
+    <button type="button" class="lb-close" id="lbClose">×</button>
+    <button type="button" class="lb-nav lb-prev" id="lbPrev">‹</button>
+    <img src="" alt="Preview" id="lbImg" />
+    <button type="button" class="lb-nav lb-next" id="lbNext">›</button>
+  </div>
+
+  <button type="button" class="support-fab" id="supportFab" aria-label="Support">💬</button>
+
+  <!-- SECURE UPI PAYMENT MODAL -->
+  <div class="upi-backdrop" id="upiBackdrop" hidden>
+    <div class="upi-modal" role="dialog" aria-modal="true" aria-labelledby="upiModalTitle">
+      <button type="button" class="upi-close" id="upiCloseBtn" aria-label="Close">×</button>
+      <div class="upi-head">
+        <div class="upi-top-meta">
+          <span class="upi-badge">UPI · 0% Fee</span>
+          <span class="upi-timer" id="upiTimerText">Expires in 15:00</span>
+        </div>
+        <h3 id="upiModalTitle">Scan &amp; Pay <span id="upiAmountText">₹1</span></h3>
+        <p>Order <strong id="upiOrderIdText">SC-XXXX</strong> · Pay to <strong id="upiIdText">6364541826-2@ibl</strong></p>
+      </div>
+      <div class="upi-qr-box">
+        <img id="upiQrImg" alt="UPI QR Code" width="200" height="200" />
+      </div>
+      <div class="upi-actions">
+        <a id="upiAppLink" class="btn btn-primary btn-block" href="#">Open UPI App (PhonePe / GPay / Paytm)</a>
+        <button type="button" class="btn btn-secondary btn-block" id="upiCopyBtn">Copy UPI ID: 6364541826-2@ibl</button>
+      </div>
+      <div class="upi-status-box" id="upiStatusBox">
+        <span class="upi-spinner" id="upiSpinner"></span>
+        <span id="upiStatusMsg">Waiting for automatic bank confirmation… Scan QR or open your UPI app to pay.</span>
+      </div>
+      <form id="upiReferenceForm">
+        <label for="upiReference">Already paid? Enter the 12-digit UPI reference from your receipt.</label>
+        <input id="upiReference" name="utr" inputmode="numeric" pattern="[0-9]{12}" maxlength="12" required />
+        <button class="btn btn-secondary" type="submit">Submit payment reference</button>
+        <p id="upiReferenceResult" role="status"></p>
+      </form>
+      <p class="upi-help" style="margin-top:0">Keep this screen open after paying. Your order is confirmed when the bank credit is verified.</p>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+  <canvas id="confetti" style="position:fixed;inset:0;pointer-events:none;z-index:9998"></canvas>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js?v=20"></script>
+  <script src="script.js?v=20"></script>
+</body>
+</html>
