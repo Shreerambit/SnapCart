@@ -1,0 +1,163 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync, rmSync} from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import {parseBankEmail} from '../lib/bank-email-parser.js';
+import {bankRescanWindow,encryptSecret,syncBankEmailsFromGmail} from '../lib/gmail-oauth.js';
+import {UpiStore} from '../lib/upi-store.js';
+import {UpiVerifier} from '../lib/upi-verifier.js';
+
+const sender = 'bankalerts@kotak.bank.in';
+const content = 'Rs.1.00 has been successfully credited to your Kotak Bank Account ending XX1234 on 11-12-26 from Fixture Payer under UPI Reference Number (RRN) 123456789012.';
+const encoded = value => Buffer.from(value).toString('base64url');
+function message(body=content, auth='mx.google.com; dmarc=pass header.from=kotak.bank.in') {
+  return {id:'fixture-id',payload:{mimeType:'multipart/mixed',headers:[
+    {name:'From',value:'Kotak Bank <'+sender+'>'},{name:'Authentication-Results',value:auth}],
+    parts:[{mimeType:'multipart/alternative',parts:[{mimeType:'text/html; charset=UTF-8',body:{
+      data:encoded('<p>'+body.replace('Rs.1.00','Rs.<b>1.00</b>').replace('successfully credited','successfully&nbsp;credited')+'</p>')
+    }}]}, {mimeType:'application/octet-stream',filename:'attachment.bin',body:{data:encoded('Rs.500 credited')}}]}};
+}
+const parse = m => parseBankEmail(m,{trustedSenders:[sender]});
+test('Kotak HTML credit yields exact paise, date and RRN without inventing order or time',()=>{
+  for(const label of ['UPI Reference Number (RRN)','UPI Reference']){
+    const result=parse(message(content.replace('UPI Reference Number (RRN)',label)));
+    assert.equal(result.valid,true,result.reason);
+    assert.equal(result.parsed.amountPaise,100);
+    assert.equal(result.parsed.utr,'123456789012');
+    assert.equal(result.parsed.txDate,'2026-12-11');
+    assert.equal(result.parsed.txTimestamp,null);
+    assert.equal(result.parsed.orderRef,'');
+    assert.ok(!result.parsed.rawSnippet.includes('Fixture Payer'));
+  }
+  assert.equal(parse(message(content.replace('11-12-26','31-02-26'))).parsed.txDate,null);
+});
+test('untrusted sender, failed authentication, unrelated DMARC and debit are rejected',()=>{
+  const wrong=message();wrong.payload.headers[0].value='untrusted@example.test';
+  for(const m of [wrong,message(content,'mx.google.com; dmarc=fail header.from=kotak.bank.in'),
+    message(content,'mx.google.com; dmarc=pass header.from=example.test'),message(content.replace('credited','debited'))]){
+    assert.equal(parse(m).valid,false);
+  }
+});
+test('date rescan reads saved senders, revisits skipped messages, deduplicates and preserves incremental cursor',async t=>{
+  const dir=mkdtempSync(path.join(os.tmpdir(),'kotak-rescan-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  process.env.TOKEN_ENCRYPTION_KEY='isolated-fixture-key';
+  const store=new UpiStore({local:true,dataDir:dir,supabaseUrl:'',serviceRoleKey:''});
+  await store.saveUpiConfig({trusted_senders:[sender]});
+  const cursor={last_sync_at:'2026-12-12T00:00:00.000Z',page_token:'incremental-page',scan_until:1797120000};
+  await store.saveGmailToken({...cursor,status:'connected',email:'fixture@example.test',expiry_date:Date.now()+600000,
+    access_token_enc:encryptSecret('access',dir),refresh_token_enc:encryptSecret('refresh',dir)});
+  const logs=[];
+  t.mock.method(console,'info',(...args)=>logs.push(JSON.stringify(args)));
+  t.mock.method(globalThis,'fetch',async value=>{
+    const url=new URL(value);
+    if(url.pathname.endsWith('/messages')){
+      const {since,until}=bankRescanWindow('2026-12-11');
+      assert.equal(until-since,86401);
+      assert.equal(url.searchParams.get('q'),'after:'+since+' before:'+until+' {from:'+sender+'}');
+      const next=url.searchParams.get('pageToken');
+      assert.ok(next===null || next==='next');
+      return Response.json(next ? {messages:[{id:'duplicate'},{id:'debit'}]} : {messages:[{id:'fixture-id'}],nextPageToken:'next'});
+    }
+    const id=url.pathname.split('/').pop();
+    return Response.json({...message(id==='debit'?content.replace('credited','debited'):content),id});
+  });
+  const options={rescanDate:'2026-12-11'};
+  const verifier=new UpiVerifier({store,dataDir:dir,syncFn:async()=>({connected:true})});
+  const intents=await Promise.all(['SC-TESTA','SC-TESTB'].map(orderId=>verifier.createIntent({orderId,amountRupees:1})));
+  const first=await syncBankEmailsFromGmail(store,dir,options);
+  assert.equal(first.synced,1);assert.equal(first.diagnostics.parsed,1);
+  const second=await syncBankEmailsFromGmail(store,dir,{...options,pageToken:first.nextPageToken});
+  assert.deepEqual(second.diagnostics,{mode:'rescan',found:2,rejected:1,parsed:1,skipped:2,stored:0,reasons:{'Duplicate message or UTR':1,'Debit transaction ignored':1}});
+  const third=await syncBankEmailsFromGmail(store,dir,options);
+  assert.equal(third.diagnostics.reasons['Already stored message'],1);
+  const token=await store.getGmailToken();
+  for(const [k,v] of Object.entries(cursor)) assert.equal(token[k],v);
+  assert.equal(token.status,'connected');
+  assert.equal((await store.findBankEmailByUtr('123456789012')).tx_timestamp,null);
+  for(const intent of intents) {
+    const result=await verifier.checkAutoPayment({orderId:intent.order_id,paymentToken:intent.payment_token});
+    assert.equal(result.ok,false);
+    assert.equal((await store.getPayment(intent.order_id)).payment_status,'manual_review');
+  }
+  assert.doesNotMatch(logs.join(''),/123456789012|Fixture Payer|fixture-id|bankalerts@|XX1234/);
+  assert.throws(()=>bankRescanWindow('2026-02-31'));
+});
+
+test('Supabase store writes a date-only Kotak credit into the migrated PostgreSQL schema',async t=>{
+  const {PGlite}=await import('@electric-sql/pglite');
+  const {readFileSync}=await import('node:fs');
+  const db=new PGlite();
+  t.after(()=>db.close());
+  await db.exec('create table public.orders(order_id text primary key)');
+  const schema=readFileSync(new URL('../sql/02_upi_tables.sql',import.meta.url),'utf8');
+  await db.exec(schema.replace('create extension if not exists "pgcrypto";',''));
+  await db.exec('alter table public.upi_bank_emails add column evidence_version integer default 1');
+  const store=new UpiStore({supabaseUrl:'https://fixture.invalid',serviceRoleKey:'sb_secret_fixture'});
+  t.mock.method(globalThis,'fetch',async (resource,opts)=>{
+    assert.ok(resource.endsWith('/rest/v1/upi_bank_emails'));assert.equal(opts.method,'POST');
+    const row=JSON.parse(opts.body);
+    const keys=Object.keys(row);
+    const result=await db.query('insert into public.upi_bank_emails ('+keys.join(',')+') values ('+
+      keys.map((_,i)=>'$'+(i+1)).join(',')+') on conflict do nothing returning *', Object.values(row));
+    return Response.json(result.rows);
+  });
+  const credit=parse(message()).parsed;
+  const first=await store.saveBankEmail(credit);
+  assert.equal(first.amount_paise,100);assert.equal(first.auth_passed,true);
+  assert.equal(first.tx_timestamp,null);assert.equal(first.order_ref,'');
+  assert.match(first.raw_snippet,/2026-12-11/);
+  assert.equal(await store.saveBankEmail(credit),null);
+  assert.equal((await db.query('select count(*)::int as n from public.upi_bank_emails')).rows[0].n,1);
+});
+
+
+
+test('sender changes and manual recent scans recover older credits across pages and restarts',async t=>{
+  const dir=mkdtempSync(path.join(os.tmpdir(),'kotak-recent-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const opts={local:true,dataDir:dir,supabaseUrl:'',serviceRoleKey:''};
+  const store=new UpiStore(opts);
+  process.env.TOKEN_ENCRYPTION_KEY='isolated-fixture-key';
+  const watermark=new Date().toISOString();
+  await store.saveGmailToken({status:'connected',refresh_token_enc:encryptSecret('refresh',dir),
+    access_token_enc:encryptSecret('access',dir),expiry_date:Date.now()+600000,
+    last_sync_at:watermark,page_token:'old-incremental',scan_until:42});
+  let saved=await store.saveUpiConfig({trusted_senders:[sender]});
+  assert.ok(saved.recent_bank_scan.id);
+  const end=saved.recent_bank_scan.until;
+  const mock=t.mock.method(globalThis,'fetch',async value=>{
+    const url=new URL(value);
+    if(url.pathname.endsWith('/messages')){
+      const params=url.searchParams;
+      assert.equal(params.get('q'),'after:'+(end-172801)+' before:'+end+' {from:'+sender+'}');
+      assert.equal(params.get('maxResults'),'5');
+      assert.notEqual(params.get('pageToken'),'old-incremental');
+      return Response.json(params.has('pageToken') ? {messages:[{id:'debit'}]} :
+        {messages:[{id:'fixture-id'}],nextPageToken:'older'});
+    }
+    const id=url.pathname.split('/').pop();
+    return Response.json({...message(id==='debit'?content.replace('credited','debited'):content),id});
+  });
+  const first=await syncBankEmailsFromGmail(store,dir);
+  assert.equal(first.synced,1);assert.equal(first.more,true);assert.equal(first.diagnostics.mode,'recent');
+  await store.startRecentScan(); // Repeated clicks preserve pagination.
+  saved=await store.saveUpiConfig({trusted_senders:[sender.toUpperCase(),sender]});
+  assert.equal(saved.recent_bank_scan.page,'older');
+  const nextStore=new UpiStore(opts);
+  const second=await syncBankEmailsFromGmail(nextStore,dir,{recentOnly:true});
+  assert.equal(second.diagnostics.rejected,1);assert.equal(second.more,false);
+  assert.equal((await nextStore.getUpiConfig()).recent_bank_scan,null);
+  const done=await syncBankEmailsFromGmail(nextStore,dir,{recentOnly:true});assert.equal(done.complete,true);
+  assert.equal(mock.mock.callCount(),4);
+  const row=await nextStore.getGmailToken();
+  assert.equal(row.last_sync_at,watermark);assert.equal(row.page_token,'old-incremental');assert.equal(row.scan_until,42);
+  await nextStore.startRecentScan();
+  const newer=(await nextStore.getUpiConfig()).recent_bank_scan;
+  await nextStore.saveUpiConfig({trusted_senders:[sender,'extra@example.test']});
+  await nextStore.advanceRecentScan(newer,null);
+  assert.notEqual((await nextStore.getUpiConfig()).recent_bank_scan.id,newer.id);
+});
+
+
