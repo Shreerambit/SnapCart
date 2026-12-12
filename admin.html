@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — SnapCart</title>
+  <meta name="robots" content="noindex,nofollow" />
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=20" />
+  <style>
+    :root {
+      --adm-bg: #080D16;
+      --adm-sec: #101A2B;
+      --adm-card: #172438;
+      --adm-border: rgba(255, 255, 255, 0.1);
+      --adm-text: #F5F8FC;
+      --adm-muted: #A7B5C8;
+    }
+    body { background: var(--adm-bg); color: var(--adm-text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; background: radial-gradient(circle at top right, rgba(22,139,255,.18), transparent 50%), var(--adm-bg); }
+    .login-card {
+      width: 100%; max-width: 410px; background: var(--adm-card); border: 1px solid var(--adm-border);
+      border-radius: 20px; padding: 36px; box-shadow: 0 28px 60px -16px rgba(0,0,0,.6);
+    }
+    .login-card h1 { font-size: 24px; font-weight: 800; margin: 16px 0 6px; color: var(--adm-text); }
+    .login-card .sub { color: var(--adm-muted); font-size: 14px; margin-bottom: 22px; }
+    .login-card label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: var(--adm-muted); }
+    .login-card input {
+      width: 100%; padding: 11px 12px; border: 1px solid var(--adm-border); border-radius: 10px;
+      margin-bottom: 12px; outline: none; background: var(--adm-sec); color: var(--adm-text);
+    }
+    .login-card input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(22,139,255,.2); }
+    .login-err { color: #f87171; font-size: 13px; display: none; margin-top: 8px; }
+    .hint { font-size: 12px; color: var(--adm-muted); margin-top: 12px; line-height: 1.45; }
+
+    /* Admin Layout with Collapsible Sidebar */
+    .shell { display: none; min-height: 100vh; }
+    .shell.on { display: flex; }
+    .adm-sidebar {
+      width: 256px; flex-shrink: 0; background: var(--adm-sec); border-right: 1px solid var(--adm-border);
+      display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; z-index: 60;
+      transition: width 0.22s ease, transform 0.25s ease;
+    }
+    .adm-sidebar.collapsed { width: 74px; }
+    .adm-sidebar.collapsed .sb-label,
+    .adm-sidebar.collapsed .sb-brand-text { display: none; }
+    .sb-head {
+      display: flex; align-items: center; justify-content: space-between; padding: 16px;
+      border-bottom: 1px solid var(--adm-border);
+    }
+    .sb-nav { flex: 1; overflow-y: auto; padding: 12px 10px; display: grid; gap: 4px; align-content: start; }
+    .sb-btn {
+      display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px;
+      border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--adm-muted);
+      text-align: left; transition: background 0.15s, color 0.15s;
+    }
+    .sb-btn:hover { background: rgba(255,255,255,.06); color: var(--adm-text); }
+    .sb-btn.on { background: var(--blue); color: #fff; }
+    .sb-ico { width: 20px; text-align: center; flex-shrink: 0; font-size: 15px; }
+    .sb-foot { padding: 12px 10px; border-top: 1px solid var(--adm-border); display: grid; gap: 6px; }
+
+    .adm-content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .top {
+      position: sticky; top: 0; z-index: 40; height: 60px;
+      background: rgba(8, 13, 22, 0.85); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--adm-border); display: flex; align-items: center;
+      padding: 0 22px; justify-content: space-between; gap: 12px;
+    }
+    .top-left { display: flex; align-items: center; gap: 12px; }
+    .top-title { font-size: 16px; font-weight: 700; }
+    .mobile-sb-btn { display: none; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--adm-border); color: var(--adm-text); }
+    .main { padding: 24px 22px 72px; max-width: 1320px; width: 100%; margin: 0 auto; }
+
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 22px; }
+    .stat { background: var(--adm-card); border: 1px solid var(--adm-border); border-radius: 14px; padding: 16px; }
+    .stat .l { font-size: 12px; color: var(--adm-muted); font-weight: 500; }
+    .stat .v { font-size: 22px; font-weight: 800; margin-top: 4px; letter-spacing: -.02em; color: var(--adm-text); }
+    .panel {
+      background: var(--adm-card); border: 1px solid var(--adm-border); border-radius: 16px;
+      overflow: hidden; display: none; margin-bottom: 16px;
+    }
+    .panel.on { display: block; animation: pageFadeIn 0.2s ease; }
+    .panel-h {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 14px 18px; border-bottom: 1px solid var(--adm-border);
+    }
+    .panel-h h2 { font-size: 16px; font-weight: 700; color: var(--adm-text); }
+    .tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .tools input, .tools select, .body input, .body select, .body textarea {
+      padding: 8px 12px; border: 1px solid var(--adm-border); border-radius: 10px; font-size: 13px;
+      outline: none; background: var(--adm-sec); color: var(--adm-text);
+    }
+    .tools input:focus, .body input:focus, .body select:focus, .body textarea:focus {
+      border-color: var(--blue); box-shadow: 0 0 0 3px rgba(22,139,255,.18);
+    }
+    .body { padding: 18px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .row.full { grid-template-columns: 1fr; }
+    .row label { display: block; font-size: 12px; font-weight: 600; color: var(--adm-muted); margin-bottom: 4px; }
+    .row input, .row select, .row textarea { width: 100%; }
+    .checks { display: flex; flex-wrap: wrap; gap: 10px 14px; margin: 10px 0; font-size: 13px; color: var(--adm-text); }
+    .checks label { display: flex; align-items: center; gap: 6px; font-weight: 500; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left; padding: 11px 14px; background: var(--adm-sec); color: var(--adm-muted);
+      font-size: 11px; text-transform: uppercase; letter-spacing: .04em; font-weight: 600;
+    }
+    td { padding: 12px 14px; border-top: 1px solid var(--adm-border); color: var(--adm-text); vertical-align: middle; }
+    tr:hover td { background: rgba(255,255,255,.03); }
+    .thumb { width: 46px; height: 46px; border-radius: 8px; object-fit: cover; background: var(--adm-sec); }
+    .acts { display: flex; gap: 6px; flex-wrap: wrap; }
+    .acts button, .acts select {
+      padding: 5px 10px; border-radius: 6px; border: 1px solid var(--adm-border);
+      background: var(--adm-sec); color: var(--adm-text); font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .acts button.danger { color: #f87171; border-color: rgba(248,113,113,.4); }
+    .badge {
+      display: inline-flex; padding: 3px 10px; border-radius: 99px;
+      font-size: 11px; font-weight: 600; text-transform: capitalize;
+    }
+    .badge.pending, .badge.pending_payment, .badge.pending_verification { background: rgba(251,191,36,.16); color: #fcd34d; }
+    .badge.confirmed, .badge.packed, .badge.shipped, .badge.out_for_delivery { background: rgba(22,139,255,.18); color: #60a5fa; }
+    .badge.delivered { background: rgba(52,211,153,.18); color: #34d399; }
+    .badge.cancelled, .badge.payment_failed { background: rgba(248,113,113,.18); color: #fca5a5; }
+    .empty { padding: 36px; text-align: center; color: var(--adm-muted); }
+    .imgs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .imgs .chip { position: relative; width: 64px; height: 64px; border-radius: 8px; overflow: hidden; border: 1px solid var(--adm-border); }
+    .imgs .chip img { width: 100%; height: 100%; object-fit: cover; }
+    .imgs .chip button {
+      position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 50%;
+      background: rgba(0,0,0,.75); color: #fff; font-size: 11px; border: none;
+    }
+    .chart-bars { display: grid; gap: 10px; margin-top: 12px; }
+    .chart-row { display: grid; grid-template-columns: 120px 1fr 70px; align-items: center; gap: 10px; font-size: 12px; }
+    .chart-track { height: 10px; background: var(--adm-sec); border-radius: 99px; overflow: hidden; }
+    .chart-fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--orange)); border-radius: 99px; }
+    .sb-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 55; }
+    .sb-backdrop.on { display: block; }
+    @media (max-width: 900px) {
+      .adm-sidebar { position: fixed; left: 0; top: 0; bottom: 0; transform: translateX(-100%); width: 256px !important; }
+      .adm-sidebar.mobile-open { transform: translateX(0); }
+      .mobile-sb-btn { display: inline-flex; }
+      .row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-wrap" id="loginView">
+    <div class="login-card">
+      <div class="logo" style="color:#fff">
+        <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M4 6h12a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2z"/><path d="M18 10c2 1 3.5 2.5 3.5 4.5S20 17 18 18"/></svg></span>
+        Snap<span>Cart</span>
+      </div>
+      <h1>Admin Login</h1>
+      <p class="sub">Sign in to manage products, orders, UPI payments &amp; storefront.</p>
+      <form id="loginForm">
+        <label>Email</label>
+        <input type="email" id="loginEmail" required autocomplete="username" value="admin@snapcart.in" />
+        <label>Password</label>
+        <input type="password" id="loginPass" required autocomplete="current-password" />
+        <button type="submit" class="btn btn-primary btn-block">Login</button>
+        <p class="login-err" id="loginErr"></p>
+      </form>
+      <div style="margin-top:16px;text-align:center">
+        <a href="index.html" style="font-size:13px;color:var(--blue)">← Back to SnapCart Store</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="shell" id="dashView">
+    <div class="sb-backdrop" id="sbBackdrop"></div>
+    <aside class="adm-sidebar" id="admSidebar">
+      <div class="sb-head">
+        <a href="index.html" class="logo" style="font-size:16px;color:#fff">
+          <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M4 6h12a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2z"/><path d="M18 10c2 1 3.5 2.5 3.5 4.5S20 17 18 18"/></svg></span>
+          <span class="sb-brand-text">Snap<span>Cart</span></span>
+        </a>
+        <button type="button" class="sb-btn" id="sbCollapseBtn" style="width:auto;padding:6px 8px" title="Collapse sidebar">⇄</button>
+      </div>
+      <nav class="sb-nav" id="tabs">
+        <button type="button" class="sb-btn on" data-p="overview"><span class="sb-ico">📊</span><span class="sb-label">Overview</span></button>
+        <button type="button" class="sb-btn" data-p="products"><span class="sb-ico">📦</span><span class="sb-label">Products</span></button>
+        <button type="button" class="sb-btn" data-p="categories"><span class="sb-ico">🗂️</span><span class="sb-label">Categories</span></button>
+        <button type="button" class="sb-btn" data-p="inventory"><span class="sb-ico">🏭</span><span class="sb-label">Inventory</span></button>
+        <button type="button" class="sb-btn" data-p="orders"><span class="sb-ico">🧾</span><span class="sb-label">Orders</span></button>
+        <button type="button" class="sb-btn" data-p="customers"><span class="sb-ico">👥</span><span class="sb-label">Customers</span></button>
+        <button type="button" class="sb-btn" data-p="upi"><span class="sb-ico">⚡</span><span class="sb-label">UPI &amp; Gmail</span></button>
+        <button type="button" class="sb-btn" data-p="banners"><span class="sb-ico">🏷️</span><span class="sb-label">Offers &amp; Banners</span></button>
+        <button type="button" class="sb-btn" data-p="reviews"><span class="sb-ico">⭐</span><span class="sb-label">Reviews</span></button>
+        <button type="button" class="sb-btn" data-p="settings"><span class="sb-ico">🎨</span><span class="sb-label">Storefront</span></button>
+        <button type="button" class="sb-btn" data-p="analytics"><span class="sb-ico">📈</span><span class="sb-label">Analytics</span></button>
+        <button type="button" class="sb-btn" data-p="security"><span class="sb-ico">🔒</span><span class="sb-label">Security</span></button>
+      </nav>
+      <div class="sb-foot">
+        <a href="index.html" class="sb-btn" style="background:rgba(22,139,255,.15);color:#60a5fa"><span class="sb-ico">🏪</span><span class="sb-label">View Store</span></a>
+        <button type="button" class="sb-btn" id="logoutBtn" style="color:#fca5a5"><span class="sb-ico">🚪</span><span class="sb-label">Logout</span></button>
+      </div>
+    </aside>
+
+    <div class="adm-content">
+      <header class="top">
+        <div class="top-left">
+          <button type="button" class="mobile-sb-btn" id="mobileSbBtn">☰ Menu</button>
+          <span class="top-title" id="admPageTitle">Dashboard Overview</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <a href="index.html" class="btn btn-sm btn-ghost-light">View Store ↗</a>
+        </div>
+      </header>
+
+      <main class="main">
+        <!-- OVERVIEW PANEL -->
+        <div class="panel on" id="p-overview" style="background:transparent;border:0">
+          <div class="stats">
+            <div class="stat"><div class="l">Total Revenue</div><div class="v" id="stRev">₹0</div></div>
+            <div class="stat"><div class="l">Total Orders</div><div class="v" id="stOrders">0</div></div>
+            <div class="stat"><div class="l">Pending Orders</div><div class="v" id="stPend">0</div></div>
+            <div class="stat"><div class="l">Delivered</div><div class="v" id="stDeliv">0</div></div>
+            <div class="stat"><div class="l">Verified UPI</div><div class="v" id="stUpiOk">0</div></div>
+            <div class="stat"><div class="l">Pending UPI</div><div class="v" id="stUpiPend">0</div></div>
+            <div class="stat"><div class="l">Products</div><div class="v" id="stProd">0</div></div>
+            <div class="stat"><div class="l">Low Stock (≤10)</div><div class="v" id="stLowStock">0</div></div>
+          </div>
+          <div class="row">
+            <div class="panel on" style="margin:0">
+              <div class="panel-h"><h2>Order Status Breakdown</h2></div>
+              <div class="body"><div class="chart-bars" id="overviewStatusChart"></div></div>
+            </div>
+            <div class="panel on" style="margin:0">
+              <div class="panel-h"><h2>Best-Selling Products</h2></div>
+              <div class="body"><div class="chart-bars" id="overviewBestProducts"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ORDERS PANEL -->
+        <div class="panel" id="p-orders">
+          <div class="panel-h">
+            <h2>Orders</h2>
+            <div class="tools">
+              <input type="search" id="orderQ" placeholder="Search…" style="width:160px" />
+              <select id="orderF">
+                <option value="">All</option>
+                <option value="pending">Pending</option>
+                <option value="pending_payment">Pending Payment</option>
+                <option value="confirmed">Confirmed</option>
+                <option value="packed">Packed</option>
+                <option value="shipped">Shipped</option>
+                <option value="out_for_delivery">Out for Delivery</option>
+                <option value="delivered">Delivered</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+              <button type="button" class="btn btn-sm btn-secondary" id="refOrders">Refresh</button>
+              <button type="button" class="btn btn-sm btn-primary" id="exportBtn">Export CSV</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto">
+            <table>
+              <thead><tr><th>Order</th><th>Customer</th><th>Phone</th><th>City</th><th>Total</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+              <tbody id="ordersBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- PRODUCTS PANEL -->
+        <div class="panel" id="p-products">
+          <div class="panel-h">
+            <h2>Products</h2>
+            <button type="button" class="btn btn-sm btn-primary" id="newProd">+ Add Product</button>
+          </div>
+          <div style="overflow-x:auto">
+            <table>
+              <thead><tr><th>Image</th><th>Name</th><th>Price</th><th>Stock</th><th>Flags</th><th>Actions</th></tr></thead>
+              <tbody id="prodBody"></tbody>
+            </table>
+          </div>
+          <div class="body" id="prodEditor" style="display:none;border-top:1px solid var(--adm-border)">
+            <h3 id="prodEditorTitle">Add New Product</h3>
+            <input type="hidden" id="pId" />
+            <div class="row">
+              <div><label>Name *</label><input id="pName" /></div>
+              <div><label>Slug (URL) *</label><input id="pSlug" placeholder="product-slug" />
+                <p class="hint">Live: #product/<span id="slugPrev">…</span></p></div>
+            </div>
+            <div class="row">
+              <div><label>Sale price ₹ *</label><input id="pPrice" type="number" min="0" /></div>
+              <div><label>MRP ₹</label><input id="pMrp" type="number" min="0" /></div>
+            </div>
+            <div class="row">
+              <div><label>Stock</label><input id="pStock" type="number" min="0" /></div>
+              <div><label>Badge</label><input id="pBadge" placeholder="Best Seller" /></div>
+            </div>
+            <div class="row">
+              <div><label>Category</label><input id="pCategory" placeholder="Electronics, Gadgets, Toys, Home..." /></div>
+              <div><label>Display Priority</label><input id="pPriority" type="number" value="0" /></div>
+            </div>
+            <div class="row">
+              <div><label>3D Model URL (.glb / .gltf, optional)</label><input id="pModel3d" placeholder="https://.../model.glb" /></div>
+              <div><label>Variants (comma-separated, optional)</label><input id="pVariants" placeholder="Black, Silver, Blue" /></div>
+            </div>
+            <div class="row full"><div><label>Description</label><textarea id="pDesc" rows="3"></textarea></div></div>
+            <details><summary>Additional product details</summary>
+              <div class="row"><div><label>Tagline</label><input id="pTagline" /></div><div><label>Delivery estimate</label><input id="pDelivery" /></div></div>
+              <div class="row"><div><label>Video URL</label><input id="pVideo" /></div><div><label>Accent color</label><input id="pAccent" /></div></div>
+              <div class="row"><div><label>Features (JSON array)</label><textarea id="pFeatures"></textarea></div><div><label>Package includes (JSON array)</label><textarea id="pPackage"></textarea></div></div>
+              <label>Specifications (JSON object)</label><textarea id="pSpecs"></textarea>
+            </details>
+            <p class="hint" id="pDiscount"></p>
+            <div class="checks">
+              <label><input type="checkbox" id="f_bestseller" /> Best Seller</label>
+              <label><input type="checkbox" id="f_featured" /> Featured</label>
+              <label><input type="checkbox" id="f_trending" /> Trending</label>
+              <label><input type="checkbox" id="f_latest" /> New Arrival</label>
+              <label><input type="checkbox" id="f_flash_sale" /> Special Offer</label>
+              <label><input type="checkbox" id="f_recommended" /> Recommended</label>
+              <label><input type="checkbox" id="pActive" checked /> Active</label>
+            </div>
+            <div class="row full">
+              <div>
+                <label>Images</label>
+                <input type="file" id="pFiles" accept="image/*" multiple />
+                <div class="imgs" id="pImgs"></div>
+                <div style="display:flex;gap:8px;margin-top:8px">
+                  <input id="pImgUrl" placeholder="Or paste image URL / path" style="flex:1" />
+                  <button type="button" class="btn btn-sm btn-secondary" id="addImgUrl">Add</button>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:14px">
+              <button type="button" class="btn btn-primary" id="saveProd">Save Product</button>
+              <button type="button" class="btn btn-secondary" id="cancelProd">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CATEGORIES PANEL -->
+        <div class="panel" id="p-categories">
+          <div class="panel-h"><h2>Categories</h2></div>
+          <div style="overflow-x:auto">
+            <table>
+              <thead><tr><th>Category</th><th>Products</th><th>Active Stock</th></tr></thead>
+              <tbody id="catBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- INVENTORY PANEL -->
+        <div class="panel" id="p-inventory">
+          <div class="panel-h"><h2>Inventory &amp; Stock Control</h2></div>
+          <div style="overflow-x:auto">
+            <table>
+              <thead><tr><th>Product</th><th>Category</th><th>Current Stock</th><th>Status</th><th>Quick Update</th></tr></thead>
+              <tbody id="invBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- CUSTOMERS PANEL -->
+        <div class="panel" id="p-customers">
+          <div class="panel-h"><h2>Customers</h2></div>
+          <div style="overflow-x:auto">
+            <table>
+              <thead><tr><th>Customer</th><th>Phone</th><th>Location</th><th>Orders</th><th>Total Spent</th></tr></thead>
+              <tbody id="custBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- REVIEWS PANEL -->
+        <div class="panel" id="p-reviews">
+          <div class="panel-h">
+            <h2>Reviews</h2>
+            <button type="button" class="btn btn-sm btn-primary" id="newRev">+ Add Review</button>
+          </div>
+          <div style="overflow-x:auto">
+            <table>
+              <thead><tr><th>Photo</th><th>Name</th><th>★</th><th>Review</th><th></th></tr></thead>
+              <tbody id="revBody"></tbody>
+            </table>
+          </div>
+          <div class="body" id="revEditor" style="display:none;border-top:1px solid var(--adm-border)">
+            <input type="hidden" id="rId" />
+            <div class="row">
+              <div><label>Name</label><input id="rName" /></div>
+              <div><label>Rating</label><select id="rRating"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></div>
+            </div>
+            <div class="row">
+              <div><label>Product slug</label><input id="rSlug" value="" /></div>
+              <div><label>Image</label><input type="file" id="rFile" accept="image/*" /><input type="hidden" id="rImg" /></div>
+            </div>
+            <div class="row full"><div><label>Review</label><textarea id="rText" rows="3"></textarea></div></div>
+            <label style="font-size:13px"><input type="checkbox" id="rVer" checked /> Verified purchase</label>
+            <div style="display:flex;gap:10px;margin-top:14px">
+              <button type="button" class="btn btn-primary" id="saveRev">Save</button>
+              <button type="button" class="btn btn-secondary" id="cancelRev">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- BANNERS & OFFERS PANEL -->
+        <div class="panel" id="p-banners">
+          <div class="panel-h">
+            <h2>Announcement Banners &amp; Offers</h2>
+            <button type="button" class="btn btn-sm btn-primary" id="addBan">+ Add</button>
+          </div>
+          <div class="body">
+            <div id="banList"></div>
+            <button type="button" class="btn btn-primary" id="saveBan" style="margin-top:12px">Save Banners</button>
+          </div>
+        </div>
+
+        <!-- STOREFRONT SETTINGS PANEL -->
+        <div class="panel" id="p-settings">
+          <div class="panel-h"><h2>Storefront &amp; Hero Customization</h2></div>
+          <div class="body">
+            <div class="row">
+              <div><label>Store name</label><input id="sName" /></div>
+              <div><label>Support email</label><input id="sEmail" /></div>
+            </div>
+            <div class="row">
+              <div><label>Phone</label><input id="sPhone" /></div>
+              <div><label>Hero image path</label><input id="sHero" /></div>
+            </div>
+            <div class="row full"><div><label>Hero title</label><input id="sTitle" /></div></div>
+            <div class="row full"><div><label>Hero subtitle</label><textarea id="sSub" rows="2"></textarea></div></div>
+            <div class="row">
+              <div><label>Upload hero</label><input type="file" id="sHeroFile" accept="image/*" /></div>
+              <div><label>Featured Showcase Product</label><select id="sFeaturedProd"><option value="">Auto (First Featured)</option></select></div>
+            </div>
+            <div class="row full">
+              <div><label>Category Images JSON (optional)</label><textarea id="sCatImages" rows="2" placeholder='{"Electronics":"..."}'></textarea></div>
+            </div>
+            <div class="checks" style="margin-bottom:14px">
+              <label><input type="checkbox" id="vis_featured" checked /> Featured Showcase</label>
+              <label><input type="checkbox" id="vis_trending" checked /> Trending Section</label>
+              <label><input type="checkbox" id="vis_latest" checked /> New Arrivals Section</label>
+              <label><input type="checkbox" id="vis_flash_sale" checked /> Special Offers Section</label>
+              <label><input type="checkbox" id="vis_bestsellers" checked /> Best Sellers Section</label>
+            </div>
+            <button type="button" class="btn btn-primary" id="saveSet">Save Settings</button>
+          </div>
+        </div>
+
+        <!-- UPI & GMAIL PANEL -->
+        <div class="panel" id="p-upi">
+          <div class="panel-h">
+            <h2>UPI Payment Verification &amp; Gmail Sync</h2>
+            <div class="tools">
+              <select id="upiFilter">
+                <option value="all">All UPI Payments</option>
+                <option value="verified">Verified</option>
+                <option value="pending">Pending / Awaiting</option>
+                <option value="manual_review">Manual Review</option>
+                <option value="failed">Failed / Mismatch</option>
+              </select>
+              <button type="button" class="btn btn-sm btn-secondary" id="upiRefreshBtn">Refresh</button>
+              <button type="button" class="btn btn-sm btn-primary" id="gmailSyncBtn">Sync Gmail Now</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="gmailRecentBtn">Rescan Bank Emails</button>
+              <label>Bank email received date (India) <input type="date" id="gmailRescanDate" /></label>
+              <button type="button" class="btn btn-sm btn-secondary" id="gmailRescanBtn">Rescan date</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="previewCredits">Preview date repairs</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="repairCredits" disabled>Apply date repairs</button>
+              <span id="gmailScanResult" role="status"></span>
+            </div>
+          </div>
+          <div class="body">
+            <div class="row">
+              <div style="border:1px solid var(--adm-border);border-radius:12px;padding:14px;background:var(--adm-sec)">
+                <div style="font-size:12px;font-weight:700;color:var(--adm-muted);margin-bottom:6px">GMAIL BANK SYNC (OAUTH 2.0 READ-ONLY)</div>
+                <div id="gmailStatusText" style="font-size:14px;font-weight:600;margin-bottom:4px">Checking status…</div>
+                <p id="upiReservationSummary"></p>
+                <div id="gmailSyncMeta" style="font-size:12px;color:var(--adm-muted);margin-bottom:10px">Last sync: Never</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button type="button" class="btn btn-sm btn-primary" id="gmailConnectBtn">Connect / Reconnect Gmail</button>
+                  <button type="button" class="btn btn-sm btn-secondary" id="gmailDisconnectBtn">Disconnect Gmail</button>
+                </div>
+              </div>
+              <div style="border:1px solid var(--adm-border);border-radius:12px;padding:14px;background:var(--adm-sec)">
+                <div style="font-size:12px;font-weight:700;color:var(--adm-muted);margin-bottom:6px">MERCHANT UPI &amp; TRUSTED BANK SENDERS</div>
+                <div class="row full" style="margin-bottom:8px">
+                  <div><label><input type="checkbox" id="cfgUniqueAmount"> Reserve distinct UPI amounts using an additional amount up to 99 paise</label></div>
+                  <div><label><input type="checkbox" id="cfgAutoVerifyAmount"> Enable Automatic Unique Amount Verification</label><small>An unrelated credit for the same amount could confirm an order.</small></div>
+                  <div><label for="cfgMinPaise">Minimum Payment Verification Adjustment (paise)</label><input id="cfgMinPaise" type="number" min="1" max="99"></div>
+                  <div><label for="cfgMaxPaise">Maximum Payment Verification Adjustment (paise)</label><input id="cfgMaxPaise" type="number" min="1" max="99"></div>
+                  <div><label for="cfgMinutes">Payment window (minutes)</label><input id="cfgMinutes" type="number" min="1" max="60"></div>
+                  <div><label for="cfgReconcile">Reconciliation after expiry (hours)</label><input id="cfgReconcile" type="number" min="1" max="720"></div>
+                  <div><label for="cfgReserveHours">Hold amount after expiry (hours)</label><input type="number" min="24" max="720" id="cfgReserveHours" value="48"></div>
+                  <div><label for="cfgBankName">Receiving bank</label><input id="cfgBankName" placeholder="Kotak Mahindra Bank" /></div>
+                  <div><label for="cfgAccountLast4">Receiving account last four digits</label><input id="cfgAccountLast4" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="6716" /></div>
+                  <div><label>Merchant UPI ID</label><input id="cfgUpiId" placeholder="6364541826-2@ibl" /></div>
+                </div>
+                <div class="row full" style="margin-bottom:8px">
+                  <div><label>Trusted Bank Sender Emails (comma-separated)</label><input id="cfgSenders" placeholder="alerts@hdfcbank.net,alerts@icicibank.com,..." /></div>
+                </div>
+                <button type="button" class="btn btn-sm btn-secondary" id="saveUpiCfgBtn">Save UPI Config</button>
+              </div>
+            </div>
+          </div>
+          <div style="overflow:auto">
+            <table>
+              <thead>
+                <tr><th>Order</th><th>Expected</th><th>Received</th><th>UTR / Ref</th><th>Status</th><th>Reason / Method</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="upiPaymentsBody"></tbody>
+            </table>
+          </div>
+          <div class="panel-h" style="border-top:1px solid var(--adm-border)">
+            <h2>Verification &amp; Duplicate UTR Audit Log</h2>
+          </div>
+          <div style="overflow:auto">
+            <table>
+              <thead><tr><th>Time</th><th>Order</th><th>UTR</th><th>Attempt</th><th>Reason</th><th>Actor</th></tr></thead>
+              <tbody id="upiAttemptsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ANALYTICS PANEL -->
+        <div class="panel" id="p-analytics">
+          <div class="panel-h"><h2>Analytics &amp; Payment Breakdown</h2></div>
+          <div class="body">
+            <div class="chart-bars" id="analyticsMethodChart"></div>
+          </div>
+        </div>
+
+        <!-- SECURITY PANEL -->
+        <div class="panel" id="p-security">
+          <div class="panel-h"><h2>Security</h2></div>
+          <div class="body" style="max-width:400px">
+            <p class="hint" style="margin-bottom:14px">Password is SHA-256 hashed in browser storage. Never stored plain in source code.</p>
+            <div class="row full"><div><label>Current password</label><input type="password" id="curP" /></div></div>
+            <div class="row full"><div><label>New password</label><input type="password" id="newP" /></div></div>
+            <div class="row full"><div><label>Confirm</label><input type="password" id="newP2" /></div></div>
+            <button type="button" class="btn btn-primary" id="chgPass">Update Password</button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js?v=20"></script>
+  <script src="admin.js?v=20"></script>
+</body>
+</html>
