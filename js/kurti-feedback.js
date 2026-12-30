@@ -565,15 +565,51 @@
   }
 };
   const original=productDetails;
+  // Only share within these explicit groups. Each card stays under its source item.
+  const relatedGroups=[
+    ['sc-kurti-hjqqmz','sc-kurti-i93bq4','sc-kurti-iyxlao','sc-kurti-i8j83g'],
+    ['sc-shirt-gxzvha','sc-shirt-2gam5s','sc-shirt-hk3dx5','sc-shirt-bs1wdl']
+  ];
   let version=0;
   productDetails=function(p){
     const result=original(p);
     document.getElementById('kurtiHighlights')?.remove();
+    document.getElementById('relatedReviewGroups')?.remove();
     const request=++version;
-    if(Object.hasOwn(previews,p.slug)) show(p,request).catch(()=>console.warn('External feedback unavailable'));
+    if(p)show(p,request).catch(()=>console.warn('External feedback unavailable'));
     return result;
   };
   async function show(p,request){
+    const group=!window.localCatalogue && relatedGroups.find(ids=>ids.includes(p.id));
+    if(group){
+      const related=document.createElement('section');
+      related.id='relatedReviewGroups';
+      related.innerHTML='<h3>Reviews of related items</h3><small>These reviews belong to the products named below.</small>';
+      const items=[p,...state.products.filter(item=>item.id!==p.id && group.includes(item.id) && item.active!==false)];
+      const seen=new Set();
+      await Promise.all(items.map(async item=>{
+        const ref=previews[item.slug];
+        if(!ref || ref.id!==item.id || seen.has(item.id))return;
+        seen.add(item.id);
+        const own=item.id===p.id;
+        const holder=document.createElement('div');
+        if(!own)related.append(holder);
+        try{
+          const sample=await reviewRpc('shop_external_sample',{pid:item.id});
+          if(request!==version || sample?.slug!==item.slug || !sample.count)return;
+          const panel=document.getElementById('pdpReviewsSection');
+          if(own){
+            panel.insertBefore(renderSample(item,sample),related.parentNode===panel?related:null);
+          }else{
+            const block=renderSample(item,sample,true);
+            holder.append(block);
+            if(!related.isConnected)panel.append(related);
+          }
+        }catch{console.warn('Product feedback unavailable');}
+      }));
+      return;
+    }
+    if(!Object.hasOwn(previews,p.slug))return;
     let sample=previews[p.slug];
     if(window.localCatalogue){
       if(p.id!==sample.id)return;
@@ -581,11 +617,21 @@
       sample=await reviewRpc('shop_external_sample',{pid:p.id});
     }
     if(request!==version || sample?.slug!==p.slug || !sample.count)return;
+    document.getElementById('pdpReviewsSection').append(renderSample(p,sample));
+  }
+  function renderSample(p,sample,related=false){
     const section=document.createElement('section');
-    section.id='kurtiHighlights';
+    if(!related)section.id='kurtiHighlights';
     section.className='market-entry';
     section.innerHTML='<small>Based on '+Number(sample.count)+' ratings from another marketplace</small><p></p><div class="buyer-cards"></div>';
     const list=section.querySelector('.buyer-cards');
+    if(related){
+      const link=document.createElement('a');
+      link.href='#product/'+encodeURIComponent(p.slug);
+      link.textContent=p.name;
+      link.style.cssText='display:block;font-weight:700;margin-bottom:6px';
+      section.prepend(link);
+    }
     if(!sample.cards.length)section.querySelector('p').textContent=sample.summary;
     if(window.localCatalogue && p.id==='sc-kurti-i8j83g' && p.slug==='womens-mixed-print-short-kurtis-pack-of-4'){
       const photo=document.createElement('article');
@@ -594,7 +640,8 @@
         '<img src="assets/i8j83g-photo-review.png" alt="Pink floral short kurti worn outdoors with jeans" width="128" height="284" loading="lazy" style="display:block;margin-top:12px;max-width:100%;height:auto;border-radius:10px">';
       list.append(photo);
     }
-    for(const row of sample.cards){
+    const cards=related ? [...sample.cards].sort((a,b)=>Number(!!b.photoHashes?.length)-Number(!!a.photoHashes?.length)) : sample.cards;
+    for(const row of cards){
       const card=document.createElement('article');
       card.innerHTML='<header><b></b><time></time></header><p></p>';
       card.querySelector('b').textContent=row.rating+' ★';
@@ -651,6 +698,19 @@
       }
       list.append(card);
     }
-    document.getElementById('pdpReviewsSection').append(section);
+    if(related && list.children.length>2){
+      const more=document.createElement('button');
+      more.type='button';
+      more.className='review-link';
+      const toggle=expanded=>{
+        for(const card of Array.from(list.children).slice(2))card.hidden=!expanded;
+        more.setAttribute('aria-expanded',String(expanded));
+        more.textContent=expanded?'Show fewer reviews':'Show all '+cards.length+' reviews';
+      };
+      toggle(false);
+      more.onclick=()=>toggle(more.getAttribute('aria-expanded')!=='true');
+      section.append(more);
+    }
+    return section;
   }
 })();
