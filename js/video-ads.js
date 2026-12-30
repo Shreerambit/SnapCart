@@ -1,6 +1,6 @@
-// Local preview only. Media never leaves this browser.
+// Isolated browser storage for local previews, Supabase for hosted ads.
 (() => {
-  if (!['localhost','127.0.0.1'].includes(location.hostname)) return;
+  const local=!!window.localCatalogue || ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
   const find = id => document.getElementById(id);
   const channel = typeof BroadcastChannel === 'function' && new BroadcastChannel('snapcart-ads');
   let database;
@@ -21,13 +21,85 @@
       tx.onabort = () => reject(tx.error);
     }));
   }
-  const list = () => transact(s=>s.getAll()).then(rows=>rows.sort((a,b)=>b.priority-a.priority || a.id-b.id));
+  const bucket='snapcart-video-ads';
+  const storage=()=>initSupabase().storage.from(bucket);
+  const table=()=>initSupabase().from('video_ads');
+  const asLocal=value=>{
+    if(!value)return '';
+    const d=new Date(value);
+    return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+  };
+  function media(path,type){
+    return path && {path,type,name:path,url:storage().getPublicUrl(path).data.publicUrl};
+  }
+  async function list(){
+    if(local)return transact(s=>s.getAll()).then(rows=>rows.sort((a,b)=>b.priority-a.priority || a.id-b.id));
+    const {data,error}=await table().select('*').order('priority',{ascending:false}).order('id');
+    if(error)throw error;
+    return data.map(r=>({
+      ...r,from:asLocal(r.starts_at),until:asLocal(r.ends_at),
+      video:media(r.video_path,r.video_path.endsWith('.mp4')?'video/mp4':'video/webm'),
+      music:media(r.music_path,'audio/mpeg')
+    }));
+  }
+  async function removeMedia(paths){
+    if(!paths.length)return;
+    const {error}=await storage().remove(paths);
+    if(error)throw new Error('Ad changed. Check Supabase Storage for unused media.');
+  }
+  async function save(ad,previous){
+    if(local)return transact(s=>s.put(ad),true);
+    const uploaded=[];
+    async function upload(file){
+      if(!file)return null;
+      if(file.path && file.url)return file.path;
+      const path=crypto.randomUUID()+'.'+({'video/mp4':'mp4','video/webm':'webm','audio/mpeg':'mp3'})[file.type];
+      const {error}=await storage().upload(path,file,{contentType:file.type,upsert:false});
+      if(error)throw error;
+      uploaded.push(path);
+      return path;
+    }
+    const {id,product,title,place,seconds,priority,enabled}=ad;
+    const row={id,product,title,place,seconds,priority,enabled,
+      starts_at:ad.from?new Date(ad.from).toISOString():null,
+      ends_at:ad.until?new Date(ad.until).toISOString():null};
+    try{
+      row.video_path=await upload(ad.video);
+      row.music_path=await upload(ad.music);
+    }catch(error){
+      await removeMedia(uploaded);
+      throw error;
+    }
+    const result=await (previous?table().update(row).eq('id',id):table().insert(row)).select('id').single();
+    if(result.error){
+      // A lost response may follow a successful write. Keep files in that case.
+      if(result.status>=400 && result.status<500)await removeMedia(uploaded);
+      throw result.error;
+    }
+    const old=[previous?.video?.path,previous?.music?.path].filter(path=>path && path!==row.video_path && path!==row.music_path);
+    await removeMedia(old);
+    channel?.postMessage('refresh');
+  }
+  async function toggle(ad){
+    if(local)return transact(s=>s.put({...ad,enabled:!ad.enabled}),true);
+    const {error}=await table().update({enabled:!ad.enabled}).eq('id',ad.id).select('id').single();
+    if(error)throw error;
+    channel?.postMessage('refresh');
+  }
+  async function discard(ad){
+    if(local)return transact(s=>s.delete(ad.id),true);
+    const {data,error}=await table().delete().eq('id',ad.id).select('video_path,music_path').single();
+    if(error)throw error;
+    channel?.postMessage('refresh');
+    await removeMedia([data.video_path,data.music_path].filter(Boolean));
+  }
 
   function player(container) {
     const video=container.querySelector('video'), music=new Audio();
     const sound=container.querySelector('[data-sound]');
     let urls=[], track, revision=0;
     function source(file) {
+      if(file.url)return file.url;
       const url=URL.createObjectURL(file);
       urls.push(url);
       return url;
@@ -82,7 +154,7 @@
     panel.innerHTML=`
       <div class="panel-h"><h2>Video ads</h2></div>
       <div class="ad-body">
-      <p>Local preview only. Ads appear in this browser on this localhost address. Clearing site data removes uploads.</p>
+      <p>${local?'Local preview only. Ads stay in this browser.':'Upload only media you can publish. Files have public URLs even when ads are disabled. Times use your device time zone.'}</p>
       <form id="adForm">
         <label>Product<select name="product" required></select></label>
         <label>Show on<select name="place"><option value="product">Selected product page</option><option value="home">Homepage</option><option value="shop">Shop</option></select></label>
@@ -102,7 +174,10 @@
     const form=find('adForm'), fields=form.elements, preview=player(panel.querySelector('.sc-video'));
     const status=msg=>find('adStatus').textContent=msg;
     let current;
-    const fail=()=>status('Could not save or read ads. Check browser storage and available space.');
+    const fail=error=>status(local?'Check available browser storage.':
+      ['PGRST205','42P01'].includes(error?.code)?'Set up Ads Manager by running sql/28_video_ads.sql in Supabase.':
+      error?.message?.startsWith('Ad changed.')?error.message:
+      'Could not access ads. Check your admin access, connection and Supabase storage setup.');
     function clear(){
       preview.stop(); current=null; status(''); find('adSave').textContent='Save ad';
     }
@@ -114,10 +189,10 @@
       const f=fields, video=f.clip.files[0]||current?.video;
       const music=f.song.files[0]||(f.silent.checked?null:current?.music);
       const start=f.from.value,end=f.until.value;
-      if(!video || !['video/mp4','video/webm'].includes(video.type)||video.size>30000000||!video.size)return status('Choose an MP4 or WebM video up to 30 MB.');
-      if(music && (music.type!=='audio/mpeg'||music.size>8000000||!music.size))return status('Choose an MP3 up to 8 MB.');
+      if(!video || !['video/mp4','video/webm'].includes(video.type)||(!video.url && (video.size>30000000||!video.size)))return status('Choose an MP4 or WebM video up to 30 MB.');
+      if(music && (music.type!=='audio/mpeg'||(!music.url && (music.size>8000000||!music.size))))return status('Choose an MP3 up to 8 MB.');
       if(start && end && end<=start)return status('Choose an end after the start.');
-      return {id:current?.id||Date.now(),product:f.product.value,title:f.product.selectedOptions[0].textContent,place:f.place.value,
+      return {id:current?.id||(local?Date.now():crypto.randomUUID()),product:f.product.value,title:f.product.selectedOptions[0].textContent,place:f.place.value,
         from:start,until:end,seconds:+f.seconds.value,priority:+f.priority.value,enabled:f.enabled.checked,video,music};
     }
     function show(ad){
@@ -129,8 +204,8 @@
       e.preventDefault();
       const ad=draft();if(!ad)return;
       find('adSave').disabled=true;
-      try{await transact(s=>s.put(ad),true);form.reset();status('Ad saved locally.');await refresh()}
-      catch{fail()}finally{find('adSave').disabled=false}
+      try{await save(ad,current);form.reset();status(local?'Ad saved locally.':'Ad saved.');await refresh()}
+      catch(error){fail(error)}finally{find('adSave').disabled=false}
     };
     async function refresh(){
       const rows=await list(), box=find('adList');
@@ -142,7 +217,7 @@
         row.append(label);
         function action(name,handler){
           const btn=document.createElement('button');btn.textContent=name;
-          btn.onclick=async()=>{try{await handler()}catch{fail()}};
+          btn.onclick=async()=>{btn.disabled=true;try{await handler()}catch(error){fail(error)}finally{btn.disabled=false}};
           row.append(btn);
         }
         action('Preview',()=>show(ad));
@@ -155,13 +230,13 @@
           fields.product.focus();
         });
         action(ad.enabled?'Disable':'Enable',async()=>{
-          await transact(s=>s.put({...ad,enabled:!ad.enabled}),true);
+          await toggle(ad);
           if(current?.id===ad.id)fields.enabled.checked=!ad.enabled;
           await refresh();
         });
         action('Delete',async()=>{
-          if(!confirm('Delete this local video ad?'))return;
-          await transact(s=>s.delete(ad.id),true);
+          if(!confirm('Delete this video ad and its media?'))return;
+          await discard(ad);
           if(current?.id===ad.id)form.reset();
           preview.stop();await refresh();
         });
@@ -216,6 +291,7 @@
     const seq=++version;
     const ads=await list().catch(()=>[]);
     if(seq!==version || closed)return;
+    if(!local && JSON.stringify(ads)===JSON.stringify(rows))return;
     rows=ads;failed.clear();update();
   }
   box.querySelector('[data-close]').onclick=()=>{
@@ -227,5 +303,6 @@
   document.addEventListener('visibilitychange',update);
   window.addEventListener('hashchange',update);
   window.addEventListener('pageshow',reload);
+  if(!local)setInterval(()=>{if(!closed && !document.hidden)reload()},60000);
   if(channel)channel.onmessage=reload;
 })();
