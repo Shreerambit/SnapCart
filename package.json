@@ -7,12 +7,17 @@
   "scripts": {
     "start": "node server.js",
     "test": "node --test tests/*.test.js && node tests/postgres-fixture.mjs",
+    "test:tryon": "node tests/tryon-browser.mjs",
     "build": "node build.js"
   },
   "engines": {
     "node": ">=20.0.0"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "0.3.14"
+    "@electric-sql/pglite": "0.3.14",
+    "playwright": "1.56.1"
+  },
+  "dependencies": {
+    "aliyun-rtc-sdk": "7.4.0"
   }
 }
